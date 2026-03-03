@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>固定资产管理系统</title>
+    <!-- <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet"> -->
+    <link href="{{ url_for('static', filename='css/tailwind.min.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/fontawesome.min.css') }}" rel="stylesheet">
+</head>
+
+<body class="bg-gradient-to-r from-blue-50 to-indigo-100 min-h-screen p-4">
+    <div class="max-w-6xl mx-auto">
+        <!-- 头部 -->
+        <header class="text-center py-6">
+            <h1 class="text-3xl font-bold text-indigo-700">固定资产管理系统</h1>
+            <p class="text-gray-600 mt-2">添加、查看和管理固定资产信息</p>
+            <!-- <a href="/logout" class="text-blue-600 font-bold mt-2 fixed top-10 right-10">登出</a> -->
+            <a href="/logout">
+                <button id="logoutBtn"
+                    class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition fixed top-10 right-10">
+                    <i class="fas fa-sign-out-alt mr-2"></i>退出登录
+                </button>
+            </a>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- 表单区域 -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-xl font-semibold text-gray-800 mb-4">添加固定资产</h2>
+                <form id="assetForm" class="space-y-4">
+                    <input type="hidden" id="editMode" value="false">
+                    <input type="hidden" id="originalAssetId">
+                    <input type="hidden" id="zxId" name="zxId">
+
+                    <div>
+                        <label for="assetName" class="block text-sm font-medium text-gray-700">固定资产名称</label>
+                        <input type="text" id="assetName" name="assetName" list="assetOptions" required
+                            class="mt-1 w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none transition">
+                        <datalist id="assetOptions">
+                            <option value="主机">
+                            <option value="显示器">
+                            <option value="笔记本">
+                            <option value="打印机">
+                            <option value="扫描仪">
+                            <option value="传真机">
+                        </datalist>
+                    </div>
+
+                    <div>
+                        <label for="assetId" class="block text-sm font-medium text-gray-700">固定资产编号</label>
+                        <input type="number" id="assetId" name="assetId"
+                            class="mt-1 w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none transition">
+                    </div>
+
+                    <div>
+                        <label for="specification" class="block text-sm font-medium text-gray-700">规格型号</label>
+                        <input type="text" id="specification" name="specification" list="specificationOptions"
+                            class="mt-1 w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none transition">
+                        <datalist id="specificationOptions">
+                            <option value="三星 SyncMaster"></option>
+                            <option value="华硕（ASUS）">
+                            <option value="冠捷（AOC）"></option>
+                            <option value="佳能（CANON）"></option>
+                            <option value="宏碁（ACER）"></option>
+                            <option value="戴尔（DELL）">
+                            <option value="联想（Lenovo）">
+                            <option value="飞利浦（Philips）">
+                            <option value="联想（Lenovo）ThinkPad">
+                            <option value="華為（HUAWEI） MateBook">
+                            <option value="爱普生（EPSON）">
+                            <option value="惠普（HP）">
+                        </datalist>
+                    </div>
+
+                    <div>
+                        <label for="unit" class="block text-sm font-medium text-gray-700">计量</label>
+                        <input type="text" id="unit" name="unit" required value="1"
+                            class="mt-1 w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none transition">
+                    </div>
+
+                    <div>
+                        <label for="user" class="block text-sm font-medium text-gray-700">使用者</label>
+                        <input type="text" id="user" name="user"
+                            class="mt-1 w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none transition">
+                    </div>
+
+                    <div>
+                        <label for="location" class="block text-sm font-medium text-gray-700">存放地</label>
+                        <input type="text" id="location" name="location" required list="locationOptions"
+                            class="mt-1 w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none transition">
+                        <datalist id="locationOptions">
+                            <option value="资讯">
+                            <option value="财务">
+                        </datalist>
+                    </div>
+
+                    <div>
+                        <label for="remark" class="block text-sm font-medium text-gray-700">备注</label>
+                        <textarea id="remark" name="remark" rows="3"
+                            class="mt-1 w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none transition"></textarea>
+                    </div>
+
+                    <div class="flex justify-center space-x-4 pt-4">
+                        <button type="submit"
+                            class="px-6 py-2 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition transform hover:scale-105">
+                            <span id="submitButtonText">提交信息</span>
+                        </button>
+                        <button type="button" id="cancelEditBtn"
+                            class="px-6 py-2 bg-gray-500 text-white font-medium rounded-lg hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-500 transition transform hover:scale-105 hidden">
+                            取消编辑
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- 数据展示区域 -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold text-gray-800">资产列表</h2>
+                    <button id="refreshBtn" class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600">
+                        <i class="fas fa-sync-alt"></i> 刷新
+                    </button>
+                </div>
+                <div id="assetsList" class="space-y-3 max-h-96 overflow-y-auto">
+                    <!-- 数据将通过JavaScript动态加载 -->
+                    <div class="text-center py-8 text-gray-500">
+                        <i class="fas fa-database text-4xl mb-2"></i>
+                        <p>暂无资产数据</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 提示 -->
+    <div id="toast" class="fixed top-4 right-4 hidden p-4 rounded-lg shadow-lg transition transform translate-x-full">
+        <div class="flex items-center">
+            <i class="fas fa-check-circle text-white text-xl mr-2"></i>
+            <span class="text-white"></span>
+        </div>
+    </div>
+
+    <script>
+        // 显示提示信息
+        function showToast(message, isSuccess = true) {
+            const toast = document.getElementById('toast');
+            const messageSpan = toast.querySelector('span');
+            const icon = toast.querySelector('i');
+
+            messageSpan.textContent = message;
+            toast.className = 'fixed top-4 right-4 p-4 rounded-lg shadow-lg transition transform duration-300';
+
+            if (isSuccess) {
+                toast.classList.add('bg-green-500');
+                icon.className = 'fas fa-check-circle text-white text-xl mr-2';
+            } else {
+                toast.classList.add('bg-red-500');
+                icon.className = 'fas fa-exclamation-circle text-white text-xl mr-2';
+            }
+
+            toast.classList.remove('translate-x-full');
+            toast.classList.add('translate-x-0');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-x-0');
+                toast.classList.add('translate-x-full');
+            }, 3000);
+        }
+
+        // 填充表单数据用于编辑
+        function fillForm(asset) {
+            document.getElementById('editMode').value = 'true';
+            document.getElementById('originalAssetId').value = asset.assetId;
+            document.getElementById('zxId').value = asset.zxId;
+            document.getElementById('assetId').value = asset.assetId;
+            document.getElementById('assetName').value = asset.assetName;
+            document.getElementById('specification').value = asset.specification;
+            document.getElementById('unit').value = asset.unit;
+            document.getElementById('user').value = asset.user;
+            document.getElementById('location').value = asset.location;
+            document.getElementById('remark').value = asset.remark || '';
+
+            // 更新按钮文本和显示取消按钮
+            document.getElementById('submitButtonText').textContent = '更新信息';
+            document.getElementById('cancelEditBtn').classList.remove('hidden');
+
+            // // 固定资产编号在编辑时不可修改
+            // document.getElementById('assetId').disabled = true;
+        }
+
+        // 取消编辑模式
+        function cancelEdit() {
+            document.getElementById('editMode').value = 'false';
+            document.getElementById('assetForm').reset();
+            // document.getElementById('assetId').disabled = false;
+            document.getElementById('submitButtonText').textContent = '提交信息';
+            document.getElementById('cancelEditBtn').classList.add('hidden');
+        }
+
+        // 加载资产数据
+        async function loadAssets() {
+            try {
+                const response = await fetch('/assets');
+                const result = await response.json();
+
+                if (result.success) {
+                    const assetsList = document.getElementById('assetsList');
+
+                    if (result.data.length === 0) {
+                        assetsList.innerHTML = `
+                        <div class="text-center py-8 text-gray-500">
+                            <i class="fas fa-database text-4xl mb-2"></i>
+                            <p>暂无资产数据</p>
+                        </div>
+                        `;
+                        return;
+                    }
+
+                    // 按zxId排序
+                    const sortedAssets = result.data.sort((a, b) => b.zxId - a.zxId);
+
+                    assetsList.innerHTML = sortedAssets.map(asset => `
+                        <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition cursor-pointer asset-item" 
+                            data-asset='${JSON.stringify(asset)}'>
+                        <div class="flex justify-between items-start">
+                            <div>
+                            <h3 class="font-semibold text-indigo-700">序号: ${asset.zxId} | ${asset.assetName} - ${asset.assetId}</h3>
+                            <p class="text-sm text-gray-600 mt-1">规格: ${asset.specification}</p>
+                            <p class="text-sm text-gray-600">使用者: ${asset.user} | 存放地: ${asset.location}</p>
+                            ${asset.remark ? `<p class="text-sm text-gray-500 mt-2">备注: ${asset.remark}</p>` : ''}
+                            </div>
+                            <button onclick="deleteAsset('${asset.zxId}'); event.stopPropagation();" 
+                                    class="text-red-500 hover:text-red-700">
+                            <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                        </div>
+                    `).join('');
+
+                    // 为每个资产项添加点击事件
+                    document.querySelectorAll('.asset-item').forEach(item => {
+                        item.addEventListener('click', function () {
+                            const assetData = JSON.parse(this.getAttribute('data-asset'));
+                            fillForm(assetData);
+                        });
+                    });
+                } else {
+                    showToast(result.message, false);
+                }
+            } catch (error) {
+                showToast('加载数据失败: ' + error.message, false);
+            }
+        }
+
+        // 删除资产
+        async function deleteAsset(zxId) {
+            if (!confirm('确定要删除该资产信息吗？')) return;
+            try {
+                const response = await fetch(`/delete/${zxId}`, {
+                    method: 'DELETE'
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    showToast(result.message);
+                    loadAssets();
+                } else {
+                    showToast(result.message, false);
+                }
+            } catch (error) {
+                showToast('删除失败: ' + error.message, false);
+            }
+        }
+
+        // 表单提交
+        document.getElementById('assetForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const formData = new FormData(this);
+            const data = {};
+            formData.forEach((value, key) => {
+                data[key] = value;
+            });
+
+            const isEditMode = document.getElementById('editMode').value === 'true';
+
+            try {
+                let response, result;
+
+                if (isEditMode) {
+                    // 编辑模式 - 调用更新接口
+                    response = await fetch('/updateitem', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(data)
+                    });
+                } else {
+                    // 新增模式 - 调用添加接口
+                    response = await fetch('/additem', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(data)
+                    });
+                }
+
+                result = await response.json();
+
+                if (result.success) {
+                    showToast(result.message);
+                    if (!isEditMode) {
+                        this.reset(); // 只有新增模式才清空表单
+                        // 自动载入上一笔资料信息
+                        document.getElementById('location').value = result.location
+                    }
+                    loadAssets(); // 刷新列表
+                } else {
+                    showToast(result.message, false);
+                }
+            } catch (error) {
+                showToast('操作失败: ' + error.message, false);
+            }
+        });
+
+        // // 登出按钮事件处理
+        // document.getElementById('logoutBtn').addEventListener('click', function (e) {
+        //     fetch('/logout').then(function (response) {
+        //         console.log(response)
+        //         if (response.ok) {
+        //             window.location.href = '/login'
+        //         }
+        //     })
+        // });
+
+        // 刷新按钮
+        document.getElementById('refreshBtn').addEventListener('click', loadAssets);
+
+        // 取消编辑按钮事件
+        document.getElementById('cancelEditBtn').addEventListener('click', cancelEdit);
+
+        // 页面加载时获取数据
+        document.addEventListener('DOMContentLoaded', loadAssets);
+    </script>
+</body>
+
+</html>

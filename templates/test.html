@@ -1,0 +1,31 @@
+<body>
+    <form id="loginForm" method="post">
+        <input name="username">
+        <input type="submit">
+    </form>
+    <button onclick="jump()">测试</button>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function (event) {
+            // event.preventDefault();
+            // const formData = new FormData(this);
+            // fetch('/login', {
+            //     method: 'POST',
+            //     body: formData
+            // })
+        });
+        function jump() {
+            fetch('/test', {
+                // redirect: 'manual' // 关键配置：手动处理重定向
+            }).then(res => {
+                if (res.redirected) {
+                    console.log('ok')
+                    window.location.href = res.url;
+                } else {
+                    console.log(res)
+                }
+            }).catch(error => {
+                console.error('Error:', error);
+            });
+        }
+    </script>
+</body>
